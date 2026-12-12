@@ -21,7 +21,7 @@
                 "id": "cfp-r1-indiana-byu",
                 "name": "CFP First Round",
                 "round": "cfp-first-round",
-                "points": 2,
+                "points": 1,
                 "time": 1797642000000,
                 "location": "LaVell Edwards Stadium, Provo, UT",
                 "teams": [
@@ -33,7 +33,7 @@
                 "id": "cfp-r1-iowa-tennessee",
                 "name": "CFP First Round",
                 "round": "cfp-first-round",
-                "points": 2,
+                "points": 1,
                 "time": 1797699600000,
                 "location": "Neyland Stadium, Knoxville, TN",
                 "teams": [
@@ -45,7 +45,7 @@
                 "id": "cfp-r1-boisestate-texas",
                 "name": "CFP First Round",
                 "round": "cfp-first-round",
-                "points": 2,
+                "points": 1,
                 "time": 1797712200000,
                 "location": "DKR–Texas Memorial Stadium, Austin, TX",
                 "teams": [
@@ -57,7 +57,7 @@
                 "id": "cfp-r1-texastech-miami",
                 "name": "CFP First Round",
                 "round": "cfp-first-round",
-                "points": 2,
+                "points": 1,
                 "time": 1797726600000,
                 "location": "Hard Rock Stadium, Miami Gardens, FL",
                 "teams": [
@@ -69,7 +69,7 @@
                 "id": "cfp-qf-fiesta",
                 "name": "Fiesta Bowl",
                 "round": "cfp-quarterfinal",
-                "points": 3,
+                "points": 2,
                 "time": 1798677000000,
                 "location": "State Farm Stadium, Glendale, AZ",
                 "teams": [
@@ -83,7 +83,7 @@
                 "id": "cfp-qf-cotton",
                 "name": "Cotton Bowl",
                 "round": "cfp-quarterfinal",
-                "points": 3,
+                "points": 2,
                 "time": 1798822800000,
                 "location": "AT&T Stadium, Arlington, TX",
                 "teams": [
@@ -97,7 +97,7 @@
                 "id": "cfp-qf-peach",
                 "name": "Peach Bowl",
                 "round": "cfp-quarterfinal",
-                "points": 3,
+                "points": 2,
                 "time": 1798837200000,
                 "location": "Mercedes-Benz Stadium, Atlanta, GA",
                 "teams": [
@@ -111,7 +111,7 @@
                 "id": "cfp-qf-rose",
                 "name": "Rose Bowl",
                 "round": "cfp-quarterfinal",
-                "points": 3,
+                "points": 2,
                 "time": 1798851600000,
                 "location": "Rose Bowl, Pasadena, CA",
                 "teams": [
@@ -125,7 +125,7 @@
                 "id": "cfp-sf-orange",
                 "name": "Orange Bowl",
                 "round": "cfp-semifinal",
-                "points": 4,
+                "points": 3,
                 "time": 1799973000000,
                 "location": "Hard Rock Stadium, Miami Gardens, FL",
                 "teams": [],
@@ -138,7 +138,7 @@
                 "id": "cfp-sf-sugar",
                 "name": "Sugar Bowl",
                 "round": "cfp-semifinal",
-                "points": 4,
+                "points": 3,
                 "time": 1800059400000,
                 "location": "Caesars Superdome, New Orleans, LA",
                 "teams": [],
@@ -152,7 +152,7 @@
                 "id": "cfp-championship",
                 "name": "CFP National Championship",
                 "round": "cfp-championship",
-                "points": 5,
+                "points": 4,
                 "time": 1800923400000,
                 "location": "Allegiant Stadium, Las Vegas, NV",
                 "teams": [],

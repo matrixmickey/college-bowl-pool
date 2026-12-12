@@ -25,7 +25,6 @@ export default async function Picks() {
             <PicksForm
                 season={latestSeason}
                 initialPicks={existing ? sanitizePicks(latestSeason, existing.picks) : {}}
-                initialSavedAt={existing?.updatedAt ?? null}
                 userName={session.user.name ?? session.user.email ?? null}
             />
         </div>

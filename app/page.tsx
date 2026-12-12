@@ -1,38 +1,79 @@
 import { auth0 } from "@/lib/auth0";
+import { getPicks } from "@/lib/firestore";
+import { sanitizePicks } from "@/lib/season";
 import Link from "next/link";
 import getLatestSeason from "./getLatestSeason";
 import getAllowPicks from "./getAllowPicks";
+import PicksSummary from "./PicksSummary";
 
-export default async function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ saved?: string; email?: string }> }) {
+  const { saved, email } = await searchParams;
   const session = await auth0.getSession();
 
-  const allowPicks = getAllowPicks(getLatestSeason());
+  const season = getLatestSeason();
+  const allowPicks = getAllowPicks(season);
+  // Don't let a Firestore hiccup take down the home page; just skip the summary.
+  const existing = session
+    ? await getPicks(season.name, session.user.sub).catch((err) => {
+        console.error("Failed to load picks for home page", err);
+        return null;
+      })
+    : null;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <div>
-        <div>Money:</div>
-        <div>Buy in is $10.</div>
-        <div>Payment is due by 5:30 PM EST on Tuesday Dec 15th.</div>
-        <div>Venmo: @matrixmickey</div>
-        <div>Zelle: matrixmickey@gmail.com</div>
+    <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
+      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        {saved && (
+          <div
+            role="status"
+            className={`rounded-md px-4 py-3 text-sm ${
+              email === "failed"
+                ? "bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                : "bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-200"
+            }`}
+          >
+            {email === "failed"
+              ? "Your picks were saved, but the confirmation email couldn't be sent."
+              : "Your picks were saved. A confirmation email is on its way."}
+          </div>
+        )}
+
+        {allowPicks &&
+        (session
+          ? <div><Link href="/picks" className="text-2xl underline">Click here to make or edit your picks</Link> until 5:30 PM EST on Tuesday Dec 15th. You can edit your picks as many times as you wish until then. Each time you save your picks, you will receive a confirmation email.</div>
+          : <div>Your picks are due by 5:30 PM EST on Tuesday Dec 15th. Login in the top right corner to make your picks.</div>
+        )}
+
+        {existing && (
+          <PicksSummary
+            season={season}
+            picks={sanitizePicks(season, existing.picks)}
+            updatedAt={existing.updatedAt}
+            allowPicks={allowPicks}
+          />
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+            <div className="mb-1 font-semibold">Money:</div>
+            <div>Buy in is $10.</div>
+            <div>Payment is due by 5:30 PM EST on Tuesday Dec 15th.</div>
+            <div>Venmo: @matrixmickey</div>
+            <div>Zelle: matrixmickey@gmail.com</div>
+          </div>
+          <div className="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+            <div className="mb-1 font-semibold">Points:</div>
+            <div>1 point per regular bowl game</div>
+            <div>1 point per game in the first playoff round</div>
+            <div>2 points per game in the quarterfinals</div>
+            <div>3 points per game in the semifinals</div>
+            <div>4 points for the championship game</div>
+          </div>
+        </div>
+        <div>Winner takes all. In case of a tie, the winnings will be split evenly.</div>
       </div>
-      <div>
-        <div>Points:</div>
-        <div>1 point per regular bowl game</div>
-        <div>1 point per game in the first playoff round</div>
-        <div>2 points per game in the quarterfinals</div>
-        <div>3 points per game in the semifinals</div>
-        <div>4 points for the championship game</div>
-      </div>
-      <div>Winner takes all. In case of a tie, the winnings will be split evenly.</div>
-      {allowPicks && 
-      (session
-        ? <>
-            <div><Link href="/picks" className="text-2xl underline">Click here to make or edit your picks</Link> until 5:30 PM EST on Tuesday Dec 15th. You can edit your picks as many times as you wish until then. Each time you save your picks, you will receive a confirmation email.</div>
-          </>
-        : <div>Your picks are due by 5:30 PM EST on Tuesday Dec 15th. Login in the top right corner to make your picks.</div>
-      )}
     </div>
   );
 }

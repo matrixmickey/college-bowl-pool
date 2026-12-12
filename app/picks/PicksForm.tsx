@@ -38,6 +38,7 @@ export default function PicksForm({ season, initialPicks, initialSavedAt, userNa
     const [savedPicks, setSavedPicks] = useState<Picks>(initialPicks);
     const [savedAt, setSavedAt] = useState<number | null>(initialSavedAt);
     const [error, setError] = useState<string | null>(null);
+    const [emailNote, setEmailNote] = useState<string | null>(null);
     const [isSaving, startSaving] = useTransition();
 
     const gamesById = useMemo(() => new Map(season.games.map((g) => [g.id, g])), [season]);
@@ -78,11 +79,13 @@ export default function PicksForm({ season, initialPicks, initialSavedAt, userNa
     function save() {
         startSaving(async () => {
             setError(null);
+            setEmailNote(null);
             const toSave = picks;
             const result = await savePicks(toSave);
             if (result.ok) {
                 setSavedPicks(toSave);
                 setSavedAt(result.savedAt);
+                setEmailNote(result.emailSent ? "confirmation emailed" : "but the confirmation email couldn't be sent");
             } else {
                 setError(result.error);
             }
@@ -198,7 +201,7 @@ export default function PicksForm({ season, initialPicks, initialSavedAt, userNa
                                   : dirty
                                     ? "Unsaved changes"
                                     : savedAt
-                                      ? `Saved ${timeOnlyFmt.format(savedAt)} ET`
+                                      ? `Saved ${timeOnlyFmt.format(savedAt)} ET${emailNote ? `, ${emailNote}` : ""}`
                                       : "Not saved yet"}
                         </div>
                     </div>

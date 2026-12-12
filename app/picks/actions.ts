@@ -2,12 +2,13 @@
 
 import { auth0 } from "@/lib/auth0";
 import { setPicks } from "@/lib/firestore";
+import { sendPicksEmail } from "@/lib/email";
 import { sanitizePicks, type Picks } from "@/lib/season";
 import getLatestSeason from "../getLatestSeason";
 import getAllowPicks from "../getAllowPicks";
 
 export type SaveResult =
-    | { ok: true; savedAt: number; count: number }
+    | { ok: true; savedAt: number; count: number; emailSent: boolean }
     | { ok: false; error: string };
 
 export async function savePicks(picks: Picks): Promise<SaveResult> {
@@ -43,5 +44,14 @@ export async function savePicks(picks: Picks): Promise<SaveResult> {
         return { ok: false, error: "Couldn't save your picks. Please try again." };
     }
 
-    return { ok: true, savedAt, count: Object.keys(clean).length };
+    // Awaited (not fire-and-forget): Cloud Run may throttle CPU once the response is sent.
+    const emailSent = await sendPicksEmail({
+        season,
+        picks: clean,
+        userName: session.user.name ?? session.user.email ?? "A player",
+        userEmail: session.user.email,
+        savedAt,
+    });
+
+    return { ok: true, savedAt, count: Object.keys(clean).length, emailSent };
 }

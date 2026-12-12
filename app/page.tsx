@@ -46,6 +46,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           : <div>Your picks are due by 5:30 PM EST on Tuesday Dec 15th. Login in the top right corner to make your picks.</div>
         )}
 
+        {allowPicks && (
+          <div className="rounded-md bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-200">
+            After picks lock at 5:30 PM EST on Tuesday Dec 15th, this website will display everyone&apos;s picks and up-to-date standings.
+          </div>
+        )}
+
         {existing && (
           <PicksSummary
             season={season}

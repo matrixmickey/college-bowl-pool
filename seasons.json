@@ -1,21 +1,598 @@
 [
     {
         "name": "2026-2027",
-        "submissionDeadline": 1797916800000,
+        "submissionDeadline": 1797373800000,
+        "cfpSeeds": {
+            "Georgia": 1,
+            "Utah": 2,
+            "Notre Dame": 3,
+            "Wake Forest": 4,
+            "Texas": 5,
+            "Tennessee": 6,
+            "Miami (FL)": 7,
+            "BYU": 8,
+            "Indiana": 9,
+            "Texas Tech": 10,
+            "Iowa": 11,
+            "Boise State": 12
+        },
         "games": [
             {
-                "name": "Championship Game",
-                "time": 1798401600000,
-                "location": "Stadium X",
-                "points": 4,
-                "teams": ["Miami", "Indiana"]
+                "id": "cfp-r1-indiana-byu",
+                "name": "CFP First Round",
+                "round": "cfp-first-round",
+                "points": 2,
+                "time": 1797642000000,
+                "location": "LaVell Edwards Stadium, Provo, UT",
+                "teams": [
+                    "Indiana",
+                    "BYU"
+                ]
             },
             {
-                "name": "Pop tarts Game",
-                "time": 1798301600000,
-                "location": "Stadium X",
+                "id": "cfp-r1-iowa-tennessee",
+                "name": "CFP First Round",
+                "round": "cfp-first-round",
+                "points": 2,
+                "time": 1797699600000,
+                "location": "Neyland Stadium, Knoxville, TN",
+                "teams": [
+                    "Iowa",
+                    "Tennessee"
+                ]
+            },
+            {
+                "id": "cfp-r1-boisestate-texas",
+                "name": "CFP First Round",
+                "round": "cfp-first-round",
+                "points": 2,
+                "time": 1797712200000,
+                "location": "DKR–Texas Memorial Stadium, Austin, TX",
+                "teams": [
+                    "Boise State",
+                    "Texas"
+                ]
+            },
+            {
+                "id": "cfp-r1-texastech-miami",
+                "name": "CFP First Round",
+                "round": "cfp-first-round",
+                "points": 2,
+                "time": 1797726600000,
+                "location": "Hard Rock Stadium, Miami Gardens, FL",
+                "teams": [
+                    "Texas Tech",
+                    "Miami (FL)"
+                ]
+            },
+            {
+                "id": "cfp-qf-fiesta",
+                "name": "Fiesta Bowl",
+                "round": "cfp-quarterfinal",
+                "points": 3,
+                "time": 1798677000000,
+                "location": "State Farm Stadium, Glendale, AZ",
+                "teams": [
+                    "Utah"
+                ],
+                "feeders": [
+                    "cfp-r1-texastech-miami"
+                ]
+            },
+            {
+                "id": "cfp-qf-cotton",
+                "name": "Cotton Bowl",
+                "round": "cfp-quarterfinal",
+                "points": 3,
+                "time": 1798822800000,
+                "location": "AT&T Stadium, Arlington, TX",
+                "teams": [
+                    "Notre Dame"
+                ],
+                "feeders": [
+                    "cfp-r1-iowa-tennessee"
+                ]
+            },
+            {
+                "id": "cfp-qf-peach",
+                "name": "Peach Bowl",
+                "round": "cfp-quarterfinal",
+                "points": 3,
+                "time": 1798837200000,
+                "location": "Mercedes-Benz Stadium, Atlanta, GA",
+                "teams": [
+                    "Georgia"
+                ],
+                "feeders": [
+                    "cfp-r1-indiana-byu"
+                ]
+            },
+            {
+                "id": "cfp-qf-rose",
+                "name": "Rose Bowl",
+                "round": "cfp-quarterfinal",
+                "points": 3,
+                "time": 1798851600000,
+                "location": "Rose Bowl, Pasadena, CA",
+                "teams": [
+                    "Wake Forest"
+                ],
+                "feeders": [
+                    "cfp-r1-boisestate-texas"
+                ]
+            },
+            {
+                "id": "cfp-sf-orange",
+                "name": "Orange Bowl",
+                "round": "cfp-semifinal",
+                "points": 4,
+                "time": 1799973000000,
+                "location": "Hard Rock Stadium, Miami Gardens, FL",
+                "teams": [],
+                "feeders": [
+                    "cfp-qf-peach",
+                    "cfp-qf-rose"
+                ]
+            },
+            {
+                "id": "cfp-sf-sugar",
+                "name": "Sugar Bowl",
+                "round": "cfp-semifinal",
+                "points": 4,
+                "time": 1800059400000,
+                "location": "Caesars Superdome, New Orleans, LA",
+                "teams": [],
+                "feeders": [
+                    "cfp-qf-fiesta",
+                    "cfp-qf-cotton"
+                ],
+                "timeTbd": true
+            },
+            {
+                "id": "cfp-championship",
+                "name": "CFP National Championship",
+                "round": "cfp-championship",
+                "points": 5,
+                "time": 1800923400000,
+                "location": "Allegiant Stadium, Las Vegas, NV",
+                "teams": [],
+                "feeders": [
+                    "cfp-sf-orange",
+                    "cfp-sf-sugar"
+                ],
+                "timeTbd": true
+            },
+            {
+                "id": "salute-to-veterans-bowl",
+                "name": "Salute to Veterans Bowl",
+                "round": "bowl",
                 "points": 1,
-                "teams": ["Georgia Tech", "BYU"]
+                "time": 1797373800000,
+                "location": "Cramton Bowl, Montgomery, AL",
+                "teams": [
+                    "Kennesaw State",
+                    "Tulsa"
+                ]
+            },
+            {
+                "id": "frisco-football-classic",
+                "name": "Frisco Football Classic",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797386400000,
+                "location": "Ford Center at The Star, Frisco, TX",
+                "teams": [
+                    "North Texas",
+                    "Buffalo"
+                ]
+            },
+            {
+                "id": "san-juan-bowl",
+                "name": "San Juan Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797467400000,
+                "location": "Hiram Bithorn Stadium, San Juan, PR",
+                "teams": [
+                    "South Alabama",
+                    "Fresno State"
+                ]
+            },
+            {
+                "id": "boca-raton-bowl",
+                "name": "Boca Raton Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797609600000,
+                "location": "Flagler Credit Union Stadium, Boca Raton, FL",
+                "teams": [
+                    "UConn",
+                    "Florida Atlantic"
+                ]
+            },
+            {
+                "id": "gasparilla-bowl",
+                "name": "Gasparilla Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797622200000,
+                "location": "Raymond James Stadium, Tampa, FL",
+                "teams": [
+                    "Alabama",
+                    "Cincinnati"
+                ]
+            },
+            {
+                "id": "myrtle-beach-bowl",
+                "name": "Myrtle Beach Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797868800000,
+                "location": "Brooks Stadium, Conway, SC",
+                "teams": [
+                    "Appalachian State",
+                    "Middle Tennessee"
+                ]
+            },
+            {
+                "id": "famous-idaho-potato-bowl",
+                "name": "Famous Idaho Potato Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797881400000,
+                "location": "Albertsons Stadium, Boise, ID",
+                "teams": [
+                    "Texas State",
+                    "Western Michigan"
+                ]
+            },
+            {
+                "id": "puerto-rico-bowl",
+                "name": "Puerto Rico Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797964200000,
+                "location": "Juan Ramón Loubriel Stadium, Bayamón, PR",
+                "teams": [
+                    "Miami (OH)",
+                    "Delaware"
+                ]
+            },
+            {
+                "id": "cure-bowl",
+                "name": "Cure Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797976800000,
+                "location": "Acrisure Bounce House, Orlando, FL",
+                "teams": [
+                    "Georgia Southern",
+                    "Toledo"
+                ]
+            },
+            {
+                "id": "independence-bowl",
+                "name": "Independence Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1797989400000,
+                "location": "Independence Stadium, Shreveport, LA",
+                "teams": [
+                    "Washington",
+                    "Arizona State"
+                ]
+            },
+            {
+                "id": "new-orleans-bowl",
+                "name": "New Orleans Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798052400000,
+                "location": "Caesars Superdome, New Orleans, LA",
+                "teams": [
+                    "Louisiana",
+                    "Jacksonville State"
+                ]
+            },
+            {
+                "id": "armed-forces-bowl",
+                "name": "Armed Forces Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798065000000,
+                "location": "Amon G. Carter Stadium, Fort Worth, TX",
+                "teams": [
+                    "Air Force",
+                    "UTSA"
+                ]
+            },
+            {
+                "id": "poinsettia-bowl",
+                "name": "Poinsettia Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798072200000,
+                "location": "Snapdragon Stadium, San Diego, CA",
+                "teams": [
+                    "Stanford",
+                    "Oregon State"
+                ]
+            },
+            {
+                "id": "frisco-bowl",
+                "name": "Frisco Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798077600000,
+                "location": "Ford Center at The Star, Frisco, TX",
+                "teams": [
+                    "Liberty",
+                    "New Mexico"
+                ]
+            },
+            {
+                "id": "new-mexico-bowl",
+                "name": "New Mexico Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798140600000,
+                "location": "University Stadium, Albuquerque, NM",
+                "teams": [
+                    "Tulane",
+                    "Wyoming"
+                ]
+            },
+            {
+                "id": "hawaii-bowl",
+                "name": "Hawaii Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798156800000,
+                "location": "Clarence T. C. Ching Athletics Complex, Honolulu, HI",
+                "teams": [
+                    "UNLV",
+                    "San Diego State"
+                ]
+            },
+            {
+                "id": "pinstripe-bowl",
+                "name": "Pinstripe Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798304400000,
+                "location": "Yankee Stadium, Bronx, NY",
+                "teams": [
+                    "Virginia",
+                    "Northwestern"
+                ]
+            },
+            {
+                "id": "fenway-bowl",
+                "name": "Fenway Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798311600000,
+                "location": "Fenway Park, Boston, MA",
+                "teams": [
+                    "James Madison",
+                    "Pittsburgh"
+                ]
+            },
+            {
+                "id": "dukes-mayo-bowl",
+                "name": "Duke's Mayo Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798317000000,
+                "location": "Bank of America Stadium, Charlotte, NC",
+                "teams": [
+                    "North Carolina",
+                    "Illinois"
+                ]
+            },
+            {
+                "id": "68-ventures-bowl",
+                "name": "68 Ventures Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798324200000,
+                "location": "Hancock Whitney Stadium, Mobile, AL",
+                "teams": [
+                    "Central Michigan",
+                    "Marshall"
+                ]
+            },
+            {
+                "id": "cactus-bowl",
+                "name": "Cactus Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798331400000,
+                "location": "Mountain America Stadium, Tempe, AZ",
+                "teams": [
+                    "Minnesota",
+                    "UCF"
+                ]
+            },
+            {
+                "id": "military-bowl",
+                "name": "Military Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798484400000,
+                "location": "Navy–Marine Corps Memorial Stadium, Annapolis, MD",
+                "teams": [
+                    "Virginia Tech",
+                    "Army"
+                ]
+            },
+            {
+                "id": "holiday-bowl",
+                "name": "Holiday Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798495200000,
+                "location": "Snapdragon Stadium, San Diego, CA",
+                "teams": [
+                    "Duke",
+                    "Arizona"
+                ]
+            },
+            {
+                "id": "birmingham-bowl",
+                "name": "Birmingham Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798570800000,
+                "location": "Protective Stadium, Birmingham, AL",
+                "teams": [
+                    "South Carolina",
+                    "East Carolina"
+                ]
+            },
+            {
+                "id": "pop-tarts-bowl",
+                "name": "Pop-Tarts Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798583400000,
+                "location": "Camping World Stadium, Orlando, FL",
+                "teams": [
+                    "Clemson",
+                    "Oklahoma State"
+                ]
+            },
+            {
+                "id": "alamo-bowl",
+                "name": "Alamo Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798596000000,
+                "location": "Alamodome, San Antonio, TX",
+                "teams": [
+                    "Oregon",
+                    "Houston"
+                ]
+            },
+            {
+                "id": "gator-bowl",
+                "name": "Gator Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798648200000,
+                "location": "EverBank Stadium, Jacksonville, FL",
+                "teams": [
+                    "Louisville",
+                    "Auburn"
+                ]
+            },
+            {
+                "id": "music-city-bowl",
+                "name": "Music City Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798660800000,
+                "location": "Nissan Stadium, Nashville, TN",
+                "teams": [
+                    "Kentucky",
+                    "Penn State"
+                ]
+            },
+            {
+                "id": "reliaquest-bowl",
+                "name": "ReliaQuest Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798736400000,
+                "location": "Raymond James Stadium, Tampa, FL",
+                "teams": [
+                    "Florida",
+                    "Nebraska"
+                ]
+            },
+            {
+                "id": "sun-bowl",
+                "name": "Sun Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798743600000,
+                "location": "Sun Bowl, El Paso, TX",
+                "teams": [
+                    "SMU",
+                    "UCLA"
+                ]
+            },
+            {
+                "id": "las-vegas-bowl",
+                "name": "Las Vegas Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798749900000,
+                "location": "Allegiant Stadium, Las Vegas, NV",
+                "teams": [
+                    "Ole Miss",
+                    "USC"
+                ]
+            },
+            {
+                "id": "texas-bowl",
+                "name": "Texas Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798763400000,
+                "location": "NRG Stadium, Houston, TX",
+                "teams": [
+                    "Baylor",
+                    "Missouri"
+                ]
+            },
+            {
+                "id": "citrus-bowl",
+                "name": "Citrus Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798909200000,
+                "location": "Camping World Stadium, Orlando, FL",
+                "teams": [
+                    "Oklahoma",
+                    "Wisconsin"
+                ]
+            },
+            {
+                "id": "first-responder-bowl",
+                "name": "First Responder Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798921800000,
+                "location": "Gerald J. Ford Stadium, Dallas, TX",
+                "teams": [
+                    "Memphis",
+                    "Louisiana Tech"
+                ]
+            },
+            {
+                "id": "arizona-bowl",
+                "name": "Arizona Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798925400000,
+                "location": "Casino Del Sol Stadium, Tucson, AZ",
+                "teams": [
+                    "North Dakota State",
+                    "Ohio"
+                ]
+            },
+            {
+                "id": "liberty-bowl",
+                "name": "Liberty Bowl",
+                "round": "bowl",
+                "points": 1,
+                "time": 1798936200000,
+                "location": "Simmons Bank Liberty Stadium, Memphis, TN",
+                "teams": [
+                    "LSU",
+                    "Iowa State"
+                ]
             }
         ]
     }

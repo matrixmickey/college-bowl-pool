@@ -1,7 +1,12 @@
 import { auth0 } from "@/lib/auth0";
+import { getPicks } from "@/lib/firestore";
+import { sanitizePicks } from "@/lib/season";
 import { redirect } from "next/navigation";
 import getLatestSeason from "../getLatestSeason";
 import getAllowPicks from "../getAllowPicks";
+import PicksForm from "./PicksForm";
+
+export const dynamic = "force-dynamic";
 
 export default async function Picks() {
     const session = await auth0.getSession();
@@ -13,17 +18,16 @@ export default async function Picks() {
         redirect("/");
     }
 
+    const existing = await getPicks(latestSeason.name, session.user.sub);
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-            <div>Your picks page</div>
-            <div>
-                {latestSeason.games.map((game) => (
-                    <div key={game.name} className="mb-4 p-4 border border-gray-300 rounded">
-                        <div className="mb-2 font-bold">{game.name}</div>
-                        <div className="text-sm text-gray-600">Date: {new Date(game.time).toLocaleString()}</div>
-                    </div>
-                ))}
-            </div>
+        <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
+            <PicksForm
+                season={latestSeason}
+                initialPicks={existing ? sanitizePicks(latestSeason, existing.picks) : {}}
+                initialSavedAt={existing?.updatedAt ?? null}
+                userName={session.user.name ?? session.user.email ?? null}
+            />
         </div>
     );
 }

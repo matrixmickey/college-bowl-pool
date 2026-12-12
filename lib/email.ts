@@ -33,7 +33,7 @@ const b64Body = (s: string) => Buffer.from(s, "utf8").toString("base64").replace
 function buildMime(m: { from?: string; to: string; bcc?: string; subject: string; text: string; html: string }) {
     const boundary = `bowlpool_${crypto.randomUUID()}`;
     const headers = [
-        m.from && `From: ${encodeWord("Bowl Pool")} <${headerSafe(m.from)}>`,
+        m.from && `From: ${encodeWord("College Bowl Pool")} <${headerSafe(m.from)}>`,
         `To: ${headerSafe(m.to)}`,
         m.bcc && `Bcc: ${headerSafe(m.bcc)}`,
         `Subject: ${encodeWord(m.subject)}`,

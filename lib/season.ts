@@ -26,6 +26,11 @@ export type Season = {
     submissionDeadline: number;
     /** Everyone's picks are only shown once picks are locked AND this is true. */
     picksRevealed?: boolean;
+    /**
+     * Games whose picks may be shown to everyone before picksRevealed. A game is only shown
+     * once no one can still change their pick for it (see getEarlyRevealedGames).
+     */
+    revealedGameIds?: string[];
     cfpSeeds?: Record<string, number>;
     /** Players allowed to keep picking after submissionDeadline (games still lock at kickoff). */
     lateEntries?: LateEntry[];
@@ -130,4 +135,19 @@ export function getLockedGameIds(season: Season, email?: string | null): string[
     const now = Date.now();
     const preset = getLateEntry(season, email)?.presetPicks ?? {};
     return season.games.filter((g) => isGameLocked(g, now) || preset[g.id]).map((g) => g.id);
+}
+
+/**
+ * Games from revealedGameIds that are safe to show now: the season deadline has passed and
+ * every late entrant still picking either has a locked preset pick for it or it has kicked off.
+ */
+export function getEarlyRevealedGames(season: Season): Game[] {
+    const now = Date.now();
+    if (now < season.submissionDeadline) return [];
+    const openLate = (season.lateEntries ?? []).filter((l) => l.deadline > now);
+    return (season.revealedGameIds ?? [])
+        .map((id) => season.games.find((g) => g.id === id))
+        .filter((g): g is Game => !!g)
+        .filter((g) => openLate.every((l) => isGameLocked(g, now) || !!l.presetPicks?.[g.id]))
+        .sort((a, b) => a.time - b.time);
 }

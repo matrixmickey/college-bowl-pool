@@ -1,12 +1,12 @@
 import { auth0 } from "@/lib/auth0";
-import { getPicks } from "@/lib/firestore";
-import { getUserDeadline, sanitizePicks } from "@/lib/season";
+import { getEarlyRevealedGames, getUserDeadline } from "@/lib/season";
 import { dateTimeFmt } from "@/lib/format";
 import Link from "next/link";
 import getLatestSeason from "./getLatestSeason";
 import getAllowPicks from "./getAllowPicks";
 import getRevealPicks from "./getRevealPicks";
-import PicksSummary from "./PicksSummary";
+import { GamePicksCard } from "./GamePicks";
+import loadPlayers from "./loadPlayers";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +20,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   // Late entrants can keep picking after the season-wide deadline.
   const userAllowPicks = !!session && getAllowPicks(season, session.user.email);
   const isLateEntrant = userAllowPicks && !allowPicks;
-  // Don't let a Firestore hiccup take down the home page; just skip the summary.
-  const existing = session
-    ? await getPicks(season.name, session.user.sub).catch((err) => {
+  // Before the full reveal, show everyone's picks only for games no one can still change.
+  const earlyGames = revealPicks ? [] : getEarlyRevealedGames(season);
+  // Don't let a Firestore hiccup take down the home page; just skip the section.
+  const players = session && earlyGames.length
+    ? await loadPlayers(season, session.user.sub).catch((err) => {
         console.error("Failed to load picks for home page", err);
         return null;
       })
@@ -58,7 +60,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
         {!allowPicks && !revealPicks && (
           <div className="rounded-md bg-amber-50 px-4 py-3 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            Lauren was not given a fair enough time to make her picks, so everyone&apos;s picks will remain secret until she makes hers. She has already submitted her first two picks for tonight.
+            Lauren was not given a fair enough amount of time to make her picks (MY BAD), so everyone&apos;s picks (except for tonight&apos;s) will remain secret until she makes hers later this evening. Lauren has already submitted her first two picks for tonight.
           </div>
         )}
 
@@ -74,13 +76,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           </div>
         )}
 
-        {existing && (
-          <PicksSummary
-            season={season}
-            picks={sanitizePicks(season, existing.picks)}
-            updatedAt={existing.updatedAt}
-            allowPicks={userAllowPicks}
-          />
+        {earlyGames.length > 0 && (
+          <section>
+            <h2 className="mb-1 text-xl font-semibold">Everyone&apos;s picks for tonight&apos;s games</h2>
+            <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">All other picks remain secret.</p>
+            {session
+              ? players
+                ? <div className="grid gap-3">
+                    {earlyGames.map((game) => (
+                      <GamePicksCard key={game.id} season={season} game={game} players={players} />
+                    ))}
+                  </div>
+                : <div className="text-sm text-red-600">Couldn&apos;t load picks right now. Please refresh to try again.</div>
+              : <div>Login in the top right corner to see everyone&apos;s picks for tonight&apos;s games.</div>
+            }
+          </section>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">

@@ -3,6 +3,10 @@
         "name": "2026-2027",
         "submissionDeadline": 1797373800000,
         "picksRevealed": false,
+        "revealedGameIds": [
+            "salute-to-veterans-bowl",
+            "frisco-football-classic"
+        ],
         "cfpSeeds": {
             "Georgia": 1,
             "Utah": 2,

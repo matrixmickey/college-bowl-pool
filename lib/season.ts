@@ -37,7 +37,7 @@ export type LateEntry = {
     email: string;
     /** This player's own pick deadline, epoch ms */
     deadline: number;
-    /** Picks entered on the player's behalf (e.g. for games that started before they could log in) */
+    /** Picks entered on the player's behalf. These are locked: the player can't change them. */
     presetPicks?: Picks;
 };
 
@@ -107,12 +107,16 @@ export function isGameLocked(game: Game, now: number): boolean {
 }
 
 /**
- * Picks for games that have kicked off always come from what was already saved
- * (or a preset pick entered for the player), never from the new submission.
+ * Preset picks always win. Otherwise, picks for games that have kicked off come from
+ * what was already saved, never from the new submission.
  */
 export function applyLocks(season: Season, submitted: Picks, saved: Picks, preset: Picks, now: number): Picks {
     const out: Picks = { ...submitted };
     for (const game of season.games) {
+        if (preset[game.id]) {
+            out[game.id] = preset[game.id];
+            continue;
+        }
         if (!isGameLocked(game, now)) continue;
         const kept = saved[game.id] ?? preset[game.id];
         if (kept) out[game.id] = kept;
@@ -121,8 +125,9 @@ export function applyLocks(season: Season, submitted: Picks, saved: Picks, prese
     return sanitizePicks(season, out);
 }
 
-/** IDs of games that have kicked off as of now. */
-export function getLockedGameIds(season: Season): string[] {
+/** IDs of games this player can't change: those that have kicked off, plus their preset picks. */
+export function getLockedGameIds(season: Season, email?: string | null): string[] {
     const now = Date.now();
-    return season.games.filter((g) => isGameLocked(g, now)).map((g) => g.id);
+    const preset = getLateEntry(season, email)?.presetPicks ?? {};
+    return season.games.filter((g) => isGameLocked(g, now) || preset[g.id]).map((g) => g.id);
 }

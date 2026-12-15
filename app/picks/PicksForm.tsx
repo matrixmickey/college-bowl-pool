@@ -133,7 +133,7 @@ export default function PicksForm({ season, initialPicks, lockedGameIds, deadlin
                                     <div className="mb-3 text-xs text-zinc-500">{game.location}</div>
                                     {isLocked && (
                                         <div className="mb-2 text-xs font-medium text-zinc-500">
-                                            🔒 Locked: this game has started{picks[game.id] ? "" : " (no pick)"}
+                                            🔒 Locked{picks[game.id] ? "" : ": this game has started (no pick)"}
                                         </div>
                                     )}
                                     <div role="radiogroup" aria-label={game.name} className="grid grid-cols-1 gap-2 sm:grid-cols-2">

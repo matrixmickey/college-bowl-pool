@@ -17,7 +17,16 @@
             "Iowa": 11,
             "Boise State": 12
         },
-        "lateEntries": [],
+        "lateEntries": [
+            {
+                "email": "lrhoward89@gmail.com",
+                "deadline": 1797467400000,
+                "presetPicks": {
+                    "salute-to-veterans-bowl": "Kennesaw State",
+                    "frisco-football-classic": "Buffalo"
+                }
+            }
+        ],
         "games": [
             {
                 "id": "cfp-r1-indiana-byu",

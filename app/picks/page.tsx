@@ -25,8 +25,8 @@ export default async function Picks() {
         <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
             <PicksForm
                 season={latestSeason}
-                initialPicks={sanitizePicks(latestSeason, { ...preset, ...(existing?.picks ?? {}) })}
-                lockedGameIds={getLockedGameIds(latestSeason)}
+                initialPicks={sanitizePicks(latestSeason, { ...(existing?.picks ?? {}), ...preset })}
+                lockedGameIds={getLockedGameIds(latestSeason, session.user.email)}
                 deadline={getUserDeadline(latestSeason, session.user.email)}
                 userName={session.user.name ?? session.user.email ?? null}
             />

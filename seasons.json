@@ -29,6 +29,14 @@
                     "salute-to-veterans-bowl": "Kennesaw State",
                     "frisco-football-classic": "Buffalo"
                 }
+            },
+            {
+                "email": "smc1111@protonmail.com",
+                "deadline": 1797467400000,
+                "presetPicks": {
+                    "salute-to-veterans-bowl": "Tulsa",
+                    "frisco-football-classic": "North Texas"
+                }
             }
         ],
         "games": [

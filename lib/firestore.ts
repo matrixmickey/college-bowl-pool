@@ -26,6 +26,19 @@ export async function getPicks(season: string, userId: string): Promise<PicksDoc
     return snap.exists ? (snap.data() as PicksDoc) : null;
 }
 
+export async function getAllPicks(season: string): Promise<PicksDoc[]> {
+    const snap = await firestore.collection("picks").where("season", "==", season).get();
+    return snap.docs.map((d) => d.data() as PicksDoc);
+}
+
+/** Name to show other players. Falls back to the email's local part so full addresses aren't exposed. */
+export function displayName(doc: Pick<PicksDoc, "name" | "email">): string {
+    const name = doc.name?.trim();
+    if (name && !name.includes("@")) return name;
+    const source = name || doc.email || "";
+    return source.split("@")[0] || "Unknown player";
+}
+
 export async function setPicks(doc: PicksDoc): Promise<void> {
     await picksDocRef(doc.season, doc.userId).set(doc);
 }

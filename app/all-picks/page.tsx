@@ -6,7 +6,7 @@ import { groupPicks, type PickGroup, type Player } from "@/lib/allPicks";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import getLatestSeason from "../getLatestSeason";
-import getAllowPicks from "../getAllowPicks";
+import getRevealPicks from "../getRevealPicks";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +58,7 @@ function GroupRows({ season, groups, total }: { season: Season; groups: PickGrou
 export default async function AllPicks() {
     const season = getLatestSeason();
     // Never reveal anyone's picks while picks can still be changed.
-    if (getAllowPicks(season)) {
+    if (!getRevealPicks(season)) {
         redirect("/");
     }
     const session = await auth0.getSession();

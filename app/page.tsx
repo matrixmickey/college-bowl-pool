@@ -4,6 +4,7 @@ import { sanitizePicks } from "@/lib/season";
 import Link from "next/link";
 import getLatestSeason from "./getLatestSeason";
 import getAllowPicks from "./getAllowPicks";
+import getRevealPicks from "./getRevealPicks";
 import PicksSummary from "./PicksSummary";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
   const season = getLatestSeason();
   const allowPicks = getAllowPicks(season);
+  const revealPicks = getRevealPicks(season);
   // Don't let a Firestore hiccup take down the home page; just skip the summary.
   const existing = session
     ? await getPicks(season.name, session.user.sub).catch((err) => {
@@ -46,7 +48,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           : <div>Your picks are due by 5:30 PM EST on Tuesday Dec 15th. Login in the top right corner to make your picks.</div>
         )}
 
-        {!allowPicks &&
+        {!allowPicks && !revealPicks && (
+          <div className="rounded-md bg-amber-50 px-4 py-3 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            Lauren was not given a fair enough time to make her picks, so everyone&apos;s picks will remain secret until she makes hers. She has already submitted her first two picks for tonight.
+          </div>
+        )}
+
+        {revealPicks &&
         (session
           ? <div><Link href="/all-picks" className="text-2xl underline">See everyone&apos;s picks</Link></div>
           : <div>Picks are locked. Login in the top right corner to see everyone&apos;s picks.</div>

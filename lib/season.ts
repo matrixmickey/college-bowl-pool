@@ -24,6 +24,8 @@ export type Game = {
 export type Season = {
     name: string;
     submissionDeadline: number;
+    /** Everyone's picks are only shown once picks are locked AND this is true. */
+    picksRevealed?: boolean;
     cfpSeeds?: Record<string, number>;
     games: Game[];
 };

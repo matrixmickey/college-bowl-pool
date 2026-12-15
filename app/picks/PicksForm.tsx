@@ -16,10 +16,14 @@ const ROUND_BADGES: Partial<Record<Round, string>> = {
 type Props = {
     season: Season;
     initialPicks: Picks;
+    /** Games that had kicked off when the page loaded (the server enforces this on save too) */
+    lockedGameIds: string[];
+    /** This player's pick deadline */
+    deadline: number;
     userName: string | null;
 };
 
-export default function PicksForm({ season, initialPicks, userName }: Props) {
+export default function PicksForm({ season, initialPicks, lockedGameIds, deadline, userName }: Props) {
     const router = useRouter();
     const [picks, setPicksState] = useState<Picks>(initialPicks);
     const [error, setError] = useState<string | null>(null);
@@ -27,6 +31,7 @@ export default function PicksForm({ season, initialPicks, userName }: Props) {
     const [isSaving, startSaving] = useTransition();
     const busy = isSaving || leaving;
 
+    const locked = useMemo(() => new Set(lockedGameIds), [lockedGameIds]);
     const gamesById = useMemo(() => new Map(season.games.map((g) => [g.id, g])), [season]);
     const days = useMemo(() => groupByDay(sortByKickoff(season.games)), [season]);
     const totalGames = season.games.length;
@@ -41,6 +46,7 @@ export default function PicksForm({ season, initialPicks, userName }: Props) {
     }, [dirty, leaving]);
 
     function choose(game: Game, team: string) {
+        if (locked.has(game.id)) return;
         setError(null);
         setPicksState((prev) => {
             const next = { ...prev };
@@ -86,7 +92,7 @@ export default function PicksForm({ season, initialPicks, userName }: Props) {
                 <h1 className="text-3xl font-bold">{season.name} Bowl Pool</h1>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
                     {userName && <>Picking as <span className="font-medium">{userName}</span> · </>}
-                    Picks lock {dateTimeFmt.format(season.submissionDeadline)}
+                    Picks lock {dateTimeFmt.format(deadline)}
                 </p>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                     Pick a winner for every game. Playoff picks carry forward: your later-round options are the teams you
@@ -102,12 +108,13 @@ export default function PicksForm({ season, initialPicks, userName }: Props) {
                             const options = getOptions(game, picks);
                             const feeders = game.feeders ?? [];
                             const badge = ROUND_BADGES[game.round];
+                            const isLocked = locked.has(game.id);
                             return (
                                 <fieldset
                                     key={game.id}
                                     className={`rounded-lg border bg-white p-4 dark:bg-zinc-900 ${
-                                        picks[game.id] ? "border-zinc-300 dark:border-zinc-700" : "border-amber-400 dark:border-amber-600"
-                                    }`}
+                                        picks[game.id] || isLocked ? "border-zinc-300 dark:border-zinc-700" : "border-amber-400 dark:border-amber-600"
+                                    } ${isLocked ? "opacity-70" : ""}`}
                                 >
                                     <legend className="sr-only">{game.name}</legend>
                                     <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
@@ -124,6 +131,11 @@ export default function PicksForm({ season, initialPicks, userName }: Props) {
                                         </div>
                                     </div>
                                     <div className="mb-3 text-xs text-zinc-500">{game.location}</div>
+                                    {isLocked && (
+                                        <div className="mb-2 text-xs font-medium text-zinc-500">
+                                            🔒 Locked: this game has started{picks[game.id] ? "" : " (no pick)"}
+                                        </div>
+                                    )}
                                     <div role="radiogroup" aria-label={game.name} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                         {options.map((team, i) => {
                                             if (team === null) {
@@ -145,10 +157,10 @@ export default function PicksForm({ season, initialPicks, userName }: Props) {
                                                     role="radio"
                                                     aria-checked={selected}
                                                     onClick={() => choose(game, team)}
-                                                    disabled={busy}
+                                                    disabled={busy || isLocked}
                                                     className={`rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors ${
                                                         selected
-                                                            ? "border-blue-600 bg-blue-600 text-white"
+                                                            ? "border-blue-600 bg-blue-600 text-white disabled:opacity-100"
                                                             : "border-zinc-300 hover:border-blue-400 hover:bg-blue-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
                                                     }`}
                                                 >

@@ -52,7 +52,7 @@ const fmt = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
 });
 
-function buildEmail(season: Season, picks: Picks, userName: string, savedAt: number) {
+function buildEmail(season: Season, picks: Picks, userName: string, savedAt: number, deadline: number) {
     const total = season.games.length;
     const count = Object.keys(picks).length;
     const seeds = season.cfpSeeds ?? {};
@@ -65,7 +65,7 @@ function buildEmail(season: Season, picks: Picks, userName: string, savedAt: num
 
     const text = [
         `${userName}'s ${season.name} bowl pool picks (${count}/${total} picked)`,
-        `Saved ${fmt.format(savedAt)}. Picks lock ${fmt.format(season.submissionDeadline)}.`,
+        `Saved ${fmt.format(savedAt)}. Picks lock ${fmt.format(deadline)}.`,
         "",
         ...sections.flatMap(({ round, games }) => [
             `== ${ROUND_LABELS[round]} ==`,
@@ -79,7 +79,7 @@ function buildEmail(season: Season, picks: Picks, userName: string, savedAt: num
   <h2 style="margin:0 0 4px">${esc(userName)}'s ${esc(season.name)} bowl pool picks</h2>
   <p style="margin:0 0 16px;color:#52525b;font-size:14px">
     ${count}/${total} picked · Saved ${esc(fmt.format(savedAt))}<br>
-    Picks lock ${esc(fmt.format(season.submissionDeadline))}. You can change them until then.
+    Picks lock ${esc(fmt.format(deadline))}. You can change them until then.
   </p>
   ${sections.map(({ round, games }) => `
   <h3 style="margin:20px 0 6px;font-size:16px">${esc(ROUND_LABELS[round])}</h3>
@@ -104,13 +104,14 @@ export async function sendPicksEmail(opts: {
     userName: string;
     userEmail?: string;
     savedAt: number;
+    deadline: number;
 }): Promise<boolean> {
     const g = getGmail();
     if (!g) {
         console.error("Picks email not sent: GMAIL_OAUTH not configured");
         return false;
     }
-    const { subject, text, html } = buildEmail(opts.season, opts.picks, opts.userName, opts.savedAt);
+    const { subject, text, html } = buildEmail(opts.season, opts.picks, opts.userName, opts.savedAt, opts.deadline);
     const validEmail = opts.userEmail && /^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(opts.userEmail);
     const to = validEmail ? opts.userEmail! : ADMIN_EMAIL;
     const mime = buildMime({

@@ -1,6 +1,7 @@
 import { auth0 } from "@/lib/auth0";
 import { getPicks } from "@/lib/firestore";
-import { sanitizePicks } from "@/lib/season";
+import { getUserDeadline, sanitizePicks } from "@/lib/season";
+import { dateTimeFmt } from "@/lib/format";
 import Link from "next/link";
 import getLatestSeason from "./getLatestSeason";
 import getAllowPicks from "./getAllowPicks";
@@ -16,6 +17,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   const season = getLatestSeason();
   const allowPicks = getAllowPicks(season);
   const revealPicks = getRevealPicks(season);
+  // Late entrants can keep picking after the season-wide deadline.
+  const userAllowPicks = !!session && getAllowPicks(season, session.user.email);
+  const isLateEntrant = userAllowPicks && !allowPicks;
   // Don't let a Firestore hiccup take down the home page; just skip the summary.
   const existing = session
     ? await getPicks(season.name, session.user.sub).catch((err) => {
@@ -48,6 +52,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           : <div>Your picks are due by 5:30 PM EST on Tuesday Dec 15th. Login in the top right corner to make your picks.</div>
         )}
 
+        {isLateEntrant && session && (
+          <div><Link href="/picks" className="text-2xl underline">Click here to make or edit your picks</Link> until {dateTimeFmt.format(getUserDeadline(season, session.user.email))}. Games that have already started are locked. Each time you save your picks, you will receive a confirmation email.</div>
+        )}
+
         {!allowPicks && !revealPicks && (
           <div className="rounded-md bg-amber-50 px-4 py-3 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
             Lauren was not given a fair enough time to make her picks, so everyone&apos;s picks will remain secret until she makes hers. She has already submitted her first two picks for tonight.
@@ -71,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             season={season}
             picks={sanitizePicks(season, existing.picks)}
             updatedAt={existing.updatedAt}
-            allowPicks={allowPicks}
+            allowPicks={userAllowPicks}
           />
         )}
 

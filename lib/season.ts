@@ -27,7 +27,18 @@ export type Season = {
     /** Everyone's picks are only shown once picks are locked AND this is true. */
     picksRevealed?: boolean;
     cfpSeeds?: Record<string, number>;
+    /** Players allowed to keep picking after submissionDeadline (games still lock at kickoff). */
+    lateEntries?: LateEntry[];
     games: Game[];
+};
+
+export type LateEntry = {
+    /** Login email of the player (case-insensitive) */
+    email: string;
+    /** This player's own pick deadline, epoch ms */
+    deadline: number;
+    /** Picks entered on the player's behalf (e.g. for games that started before they could log in) */
+    presetPicks?: Picks;
 };
 
 /** gameId -> picked team */
@@ -76,4 +87,42 @@ export function sanitizePicks(season: Season, picks: Picks): Picks {
 
     for (const game of season.games) resolve(game.id);
     return result;
+}
+
+export function getLateEntry(season: Season, email?: string | null): LateEntry | undefined {
+    if (!email) return undefined;
+    const e = email.trim().toLowerCase();
+    return season.lateEntries?.find((l) => l.email.trim().toLowerCase() === e);
+}
+
+/** The pick deadline for a given player: the season deadline, or later if they have a late entry. */
+export function getUserDeadline(season: Season, email?: string | null): number {
+    const late = getLateEntry(season, email);
+    return late ? Math.max(late.deadline, season.submissionDeadline) : season.submissionDeadline;
+}
+
+/** No one can pick or change a game once it has kicked off. */
+export function isGameLocked(game: Game, now: number): boolean {
+    return now >= game.time;
+}
+
+/**
+ * Picks for games that have kicked off always come from what was already saved
+ * (or a preset pick entered for the player), never from the new submission.
+ */
+export function applyLocks(season: Season, submitted: Picks, saved: Picks, preset: Picks, now: number): Picks {
+    const out: Picks = { ...submitted };
+    for (const game of season.games) {
+        if (!isGameLocked(game, now)) continue;
+        const kept = saved[game.id] ?? preset[game.id];
+        if (kept) out[game.id] = kept;
+        else delete out[game.id];
+    }
+    return sanitizePicks(season, out);
+}
+
+/** IDs of games that have kicked off as of now. */
+export function getLockedGameIds(season: Season): string[] {
+    const now = Date.now();
+    return season.games.filter((g) => isGameLocked(g, now)).map((g) => g.id);
 }

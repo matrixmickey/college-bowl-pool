@@ -31,6 +31,8 @@ export type Season = {
      * once no one can still change their pick for it (see getEarlyRevealedGames).
      */
     revealedGameIds?: string[];
+    /** Final results: gameId -> winning team */
+    results?: Record<string, string>;
     cfpSeeds?: Record<string, number>;
     /** Players allowed to keep picking after submissionDeadline (games still lock at kickoff). */
     lateEntries?: LateEntry[];

@@ -8,6 +8,7 @@ import getRevealPicks from "./getRevealPicks";
 import { GamePicksCard } from "./GamePicks";
 import loadPlayers from "./loadPlayers";
 import AllPicksSection from "./AllPicksSection";
+import StandingsSection from "./StandingsSection";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   return (
     <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        {revealPicks && session && players && <StandingsSection season={season} players={players} />}
+
         {saved && (
           <div
             role="status"

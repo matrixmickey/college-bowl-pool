@@ -7,6 +7,9 @@
             "salute-to-veterans-bowl",
             "frisco-football-classic"
         ],
+        "results": {
+            "salute-to-veterans-bowl": "Tulsa"
+        },
         "cfpSeeds": {
             "Georgia": 1,
             "Utah": 2,

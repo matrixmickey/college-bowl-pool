@@ -2,7 +2,7 @@
     {
         "name": "2026-2027",
         "submissionDeadline": 1797373800000,
-        "picksRevealed": false,
+        "picksRevealed": true,
         "revealedGameIds": [
             "salute-to-veterans-bowl",
             "frisco-football-classic"
@@ -24,7 +24,7 @@
         "lateEntries": [
             {
                 "email": "lrhoward89@gmail.com",
-                "deadline": 1797467400000,
+                "deadline": 1797373800000,
                 "presetPicks": {
                     "salute-to-veterans-bowl": "Kennesaw State",
                     "frisco-football-classic": "Buffalo"
@@ -32,7 +32,7 @@
             },
             {
                 "email": "smc1111@protonmail.com",
-                "deadline": 1797467400000,
+                "deadline": 1797373800000,
                 "presetPicks": {
                     "salute-to-veterans-bowl": "Tulsa",
                     "frisco-football-classic": "North Texas"

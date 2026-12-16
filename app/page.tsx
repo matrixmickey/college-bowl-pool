@@ -7,6 +7,7 @@ import getAllowPicks from "./getAllowPicks";
 import getRevealPicks from "./getRevealPicks";
 import { GamePicksCard } from "./GamePicks";
 import loadPlayers from "./loadPlayers";
+import AllPicksSection from "./AllPicksSection";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   // Before the full reveal, show everyone's picks only for games no one can still change.
   const earlyGames = revealPicks ? [] : getEarlyRevealedGames(season);
   // Don't let a Firestore hiccup take down the home page; just skip the section.
-  const players = session && earlyGames.length
+  const players = session && (revealPicks || earlyGames.length)
     ? await loadPlayers(season, session.user.sub).catch((err) => {
         console.error("Failed to load picks for home page", err);
         return null;
@@ -66,7 +67,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
         {revealPicks &&
         (session
-          ? <div><Link href="/all-picks" className="text-2xl underline">See everyone&apos;s picks</Link></div>
+          ? players
+            ? <AllPicksSection season={season} players={players} />
+            : <div className="text-sm text-red-600">Couldn&apos;t load everyone&apos;s picks right now. Please refresh to try again.</div>
           : <div>Picks are locked. Login in the top right corner to see everyone&apos;s picks.</div>
         )}
 

@@ -2,7 +2,8 @@ import { auth0 } from "@/lib/auth0";
 import { getEarlyRevealedGames, getUserDeadline } from "@/lib/season";
 import { dateTimeFmt } from "@/lib/format";
 import Link from "next/link";
-import getLatestSeason from "./getLatestSeason";
+import getCurrentSeason from "./getCurrentSeason";
+import { isAdmin } from "@/lib/admin";
 import getAllowPicks from "./getAllowPicks";
 import getRevealPicks from "./getRevealPicks";
 import { GamePicksCard } from "./GamePicks";
@@ -16,7 +17,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   const { saved, email } = await searchParams;
   const session = await auth0.getSession();
 
-  const season = getLatestSeason();
+  const season = await getCurrentSeason();
   const allowPicks = getAllowPicks(season);
   const revealPicks = getRevealPicks(season);
   // Late entrants can keep picking after the season-wide deadline.
@@ -35,6 +36,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   return (
     <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        {isAdmin(session?.user) && (
+          <div className="text-right text-sm">
+            <Link href="/admin" className="text-blue-700 underline dark:text-blue-400">Admin</Link>
+          </div>
+        )}
+
         {season.announcement?.trim() && (
           <section
             aria-label="Message from the organizer"

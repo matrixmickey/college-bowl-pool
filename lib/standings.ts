@@ -11,7 +11,14 @@ export function actualTeams(game: Game, results: Results): (string | null)[] {
 
 /** Results that name a team actually playing in that game; anything else is ignored. */
 export function validResults(season: Season): Results {
-    const raw = season.results ?? {};
+    return sanitizeResults(season, season.results ?? {});
+}
+
+/**
+ * Keeps only results naming a team that actually played in that game. Cascades through the
+ * bracket, so changing an earlier result drops later results that no longer make sense.
+ */
+export function sanitizeResults(season: Season, raw: Results): Results {
     const out: Results = {};
     // Games are processed in kickoff order so feeder results are known first.
     for (const game of [...season.games].sort((a, b) => a.time - b.time)) {

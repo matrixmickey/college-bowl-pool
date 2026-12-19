@@ -35,6 +35,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   return (
     <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100">
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        {season.announcement?.trim() && (
+          <section
+            aria-label="Message from the organizer"
+            className="rounded-lg border-l-4 border-blue-600 bg-white px-4 py-3 shadow-sm dark:bg-zinc-900"
+          >
+            {season.announcement.trim().split(/\n\s*\n/).map((para, i) => (
+              <p key={i} className="whitespace-pre-line [&:not(:first-child)]:mt-2">{para}</p>
+            ))}
+          </section>
+        )}
+
         {revealPicks && session && players && <StandingsSection season={season} players={players} />}
 
         {saved && (

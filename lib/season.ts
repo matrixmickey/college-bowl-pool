@@ -26,6 +26,8 @@ export type Season = {
     submissionDeadline: number;
     /** Everyone's picks are only shown once picks are locked AND this is true. */
     picksRevealed?: boolean;
+    /** Message from the pool organizer shown at the top of the home page. Blank = hidden. Blank lines start new paragraphs. */
+    announcement?: string;
     /**
      * Games whose picks may be shown to everyone before picksRevealed. A game is only shown
      * once no one can still change their pick for it (see getEarlyRevealedGames).

@@ -11,6 +11,11 @@ export type Odds = {
 
 export const SIMULATIONS = 50_000;
 
+/** Count every outcome exactly once this few games are left (2^22 ≈ 4.2M outcomes, about a second). */
+export const EXACT_MAX_OPEN_GAMES = 22;
+
+export type OddsResult = { method: "exact" | "simulated"; outcomes: number; odds: Map<string, Odds> };
+
 /** Small fast seeded PRNG so the same inputs always give the same numbers (no jitter on refresh). */
 function mulberry32(seed: number) {
     return () => {
@@ -28,17 +33,108 @@ function hash(s: string) {
     return h >>> 0;
 }
 
-let cache: { key: string; odds: Map<string, Odds> } | null = null;
+let cache: { key: string; result: OddsResult } | null = null;
 
 /**
- * Monte Carlo estimate of each player's chance to win the pool, treating every undecided
- * game as a 50/50 coin flip. CFP matchups follow each simulated season's earlier results.
+ * Each player's chance to win the pool, treating every undecided game as a 50/50 coin flip.
+ * Counts every possible outcome exactly when few enough games are left; otherwise simulates.
+ * Cached until the results change.
  */
-export function computeOdds(season: Season, players: Player[], sims = SIMULATIONS): Map<string, Odds> {
+export function computeOdds(season: Season, players: Player[]): OddsResult {
     const results = validResults(season);
-    const key = JSON.stringify([season.name, results, players.map((p) => [p.id, p.picks]), sims]);
-    if (cache?.key === key) return cache.odds;
+    const open = season.games.filter((g) => !results[g.id]).length;
+    const exact = open <= EXACT_MAX_OPEN_GAMES;
+    const key = JSON.stringify([season.name, results, players.map((p) => [p.id, p.picks]), exact]);
+    if (cache?.key === key) return cache.result;
+    const result: OddsResult = exact
+        ? { method: "exact", outcomes: 2 ** open, odds: exactOdds(season, players, results) }
+        : { method: "simulated", outcomes: SIMULATIONS, odds: simulateOdds(season, players, results, SIMULATIONS, hash(key)) };
+    cache = { key, result };
+    return result;
+}
 
+/**
+ * Exact: visits every combination of remaining winners once. CFP games are branched in
+ * bracket order (later rounds depend on earlier ones); for each CFP outcome, the independent
+ * bowl games are walked in Gray-code order so each step flips one game's winner.
+ */
+export function exactOdds(season: Season, players: Player[], results: Results): Map<string, Odds> {
+    const n = players.length;
+    const games = [...season.games].sort((a, b) => a.time - b.time);
+    const base = new Int32Array(n);
+    players.forEach((p, i) => {
+        for (const g of games) if (results[g.id] && p.picks[g.id] === results[g.id]) base[i] += g.points;
+    });
+    const openCfp = games.filter((g) => !results[g.id] && g.round !== "bowl");
+    const openBowls = games.filter((g) => !results[g.id] && g.round === "bowl");
+
+    // For each open bowl: points each player gets if team 0 wins vs if team 1 wins.
+    const ifA = openBowls.map((g) => Int32Array.from(players, (p) => (p.picks[g.id] === g.teams[0] ? g.points : 0)));
+    const ifB = openBowls.map((g) => Int32Array.from(players, (p) => (p.picks[g.id] === g.teams[1] ? g.points : 0)));
+
+    const outright = new Float64Array(n);
+    const share = new Float64Array(n);
+    const scores = new Int32Array(n);
+
+    const tally = () => {
+        let best = -1;
+        let count = 0;
+        let leader = 0;
+        for (let i = 0; i < n; i++) {
+            if (scores[i] > best) {
+                best = scores[i];
+                count = 1;
+                leader = i;
+            } else if (scores[i] === best) count++;
+        }
+        if (count === 1) {
+            outright[leader]++;
+            share[leader]++;
+        } else {
+            for (let i = 0; i < n; i++) if (scores[i] === best) share[i]++;
+        }
+    };
+
+    const walkBowls = (cfpPoints: Int32Array) => {
+        // Start with team 1 winning every open bowl.
+        for (let i = 0; i < n; i++) scores[i] = base[i] + cfpPoints[i];
+        for (let j = 0; j < openBowls.length; j++) for (let i = 0; i < n; i++) scores[i] += ifB[j][i];
+        const state = new Uint8Array(openBowls.length);
+        tally();
+        const total = 2 ** openBowls.length;
+        for (let k = 1; k < total; k++) {
+            const j = 31 - Math.clz32(k & -k); // Gray code: flip the lowest set bit's game
+            state[j] ^= 1;
+            const add = state[j] ? ifA[j] : ifB[j];
+            const sub = state[j] ? ifB[j] : ifA[j];
+            for (let i = 0; i < n; i++) scores[i] += add[i] - sub[i];
+            tally();
+        }
+    };
+
+    const sim: Results = { ...results };
+    const branchCfp = (idx: number, cfpPoints: Int32Array) => {
+        if (idx === openCfp.length) return walkBowls(cfpPoints);
+        const game = openCfp[idx];
+        for (const team of actualTeams(game, sim)) {
+            if (!team) continue;
+            sim[game.id] = team;
+            const next = cfpPoints.slice();
+            players.forEach((p, i) => {
+                if (p.picks[game.id] === team) next[i] += game.points;
+            });
+            branchCfp(idx + 1, next);
+        }
+        delete sim[game.id];
+    };
+    branchCfp(0, new Int32Array(n));
+
+    const total = 2 ** (openCfp.length + openBowls.length);
+    return new Map(players.map((p, i) => [p.id, { outright: outright[i] / total, share: share[i] / total }]));
+}
+
+/** Monte Carlo estimate (used while too many games are left to count exactly). */
+export function simulateOdds(season: Season, players: Player[], results: Results, sims: number, seed: number): Map<string, Odds> {
     const games = [...season.games].sort((a, b) => a.time - b.time);
     const n = players.length;
 
@@ -60,7 +156,7 @@ export function computeOdds(season: Season, players: Player[], sims = SIMULATION
     const outright = new Array<number>(n).fill(0);
     const share = new Array<number>(n).fill(0);
     const scores = new Array<number>(n);
-    const rand = mulberry32(hash(key));
+    const rand = mulberry32(seed);
 
     for (let s = 0; s < sims; s++) {
         const sim: Results = { ...results };
@@ -91,7 +187,5 @@ export function computeOdds(season: Season, players: Player[], sims = SIMULATION
         }
     }
 
-    const odds = new Map(players.map((p, i) => [p.id, { outright: outright[i] / sims, share: share[i] / sims }]));
-    cache = { key, odds };
-    return odds;
+    return new Map(players.map((p, i) => [p.id, { outright: outright[i] / sims, share: share[i] / sims }]));
 }

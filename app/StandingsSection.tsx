@@ -1,19 +1,20 @@
 import type { Player } from "@/lib/allPicks";
-import { computeOdds, SIMULATIONS } from "@/lib/odds";
+import { computeOdds, EXACT_MAX_OPEN_GAMES } from "@/lib/odds";
 import type { Season } from "@/lib/season";
 import { computeStandings, type StandingRow } from "@/lib/standings";
 
-function formatPct(p: number, row: StandingRow, leaderPoints: number) {
+function formatPct(p: number, row: StandingRow, leaderPoints: number, exact: boolean) {
     if (p >= 1) return "100%";
     if (p > 0) return p < 0.001 ? "<0.1%" : `${(p * 100).toFixed(1)}%`;
-    // 0 simulated wins: certain only if they can't catch the current leader at all.
-    return row.maxPossible < leaderPoints ? "0%" : "<0.1%";
+    // An exact 0 is certain. A simulated 0 is only certain if they can't catch the leader at all.
+    return exact || row.maxPossible < leaderPoints ? "0%" : "<0.1%";
 }
 
 export default function StandingsSection({ season, players }: { season: Season; players: Player[] }) {
     const rows = computeStandings(season, players);
     if (rows.length === 0) return null;
-    const odds = computeOdds(season, players);
+    const { method, outcomes, odds } = computeOdds(season, players);
+    const exact = method === "exact";
     const decided = rows[0].decided;
     const total = season.games.length;
     const leaderPoints = rows[0].points;
@@ -53,8 +54,8 @@ export default function StandingsSection({ season, players }: { season: Season; 
                                         {row.correct}/{row.decided}
                                     </td>
                                     <td className={`${cell} text-right tabular-nums text-zinc-600 dark:text-zinc-400`}>{row.maxPossible}</td>
-                                    <td className={`${cell} text-right tabular-nums`}>{formatPct(o.outright, row, leaderPoints)}</td>
-                                    <td className={`${cell} text-right tabular-nums`}>{formatPct(o.share, row, leaderPoints)}</td>
+                                    <td className={`${cell} text-right tabular-nums`}>{formatPct(o.outright, row, leaderPoints, exact)}</td>
+                                    <td className={`${cell} text-right tabular-nums`}>{formatPct(o.share, row, leaderPoints, exact)}</td>
                                 </tr>
                             );
                         })}
@@ -64,8 +65,11 @@ export default function StandingsSection({ season, players }: { season: Season; 
             <div className="mt-2 space-y-1 text-xs text-zinc-500">
                 <p>Max = points so far plus every remaining pick that can still win.</p>
                 <p>
-                    Win = chance of finishing alone in first. Share = chance of finishing first, alone or tied. Estimated from{" "}
-                    {SIMULATIONS.toLocaleString("en-US")} simulated seasons, with every remaining game a 50/50 coin flip.
+                    Win = chance of finishing alone in first. Share = chance of finishing first, alone or tied. Every
+                    remaining game is treated as a 50/50 coin flip.{" "}
+                    {exact
+                        ? `Exact: counts all ${outcomes.toLocaleString("en-US")} possible outcomes.`
+                        : `Estimated from ${outcomes.toLocaleString("en-US")} simulated seasons for now; switches to an exact count of every possible outcome once ${EXACT_MAX_OPEN_GAMES} or fewer games are left.`}
                 </p>
             </div>
         </section>

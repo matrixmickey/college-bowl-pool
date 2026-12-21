@@ -1,12 +1,23 @@
 import type { Player } from "@/lib/allPicks";
+import { computeOdds, SIMULATIONS } from "@/lib/odds";
 import type { Season } from "@/lib/season";
-import { computeStandings } from "@/lib/standings";
+import { computeStandings, type StandingRow } from "@/lib/standings";
+
+function formatPct(p: number, row: StandingRow, leaderPoints: number) {
+    if (p >= 1) return "100%";
+    if (p > 0) return p < 0.001 ? "<0.1%" : `${(p * 100).toFixed(1)}%`;
+    // 0 simulated wins: certain only if they can't catch the current leader at all.
+    return row.maxPossible < leaderPoints ? "0%" : "<0.1%";
+}
 
 export default function StandingsSection({ season, players }: { season: Season; players: Player[] }) {
     const rows = computeStandings(season, players);
     if (rows.length === 0) return null;
+    const odds = computeOdds(season, players);
     const decided = rows[0].decided;
     const total = season.games.length;
+    const leaderPoints = rows[0].points;
+    const cell = "px-2 py-2 sm:px-3";
 
     return (
         <section>
@@ -14,36 +25,49 @@ export default function StandingsSection({ season, players }: { season: Season; 
             <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
                 {decided} of {total} games final
             </p>
-            <div className="overflow-hidden rounded-lg border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+            <div className="overflow-x-auto rounded-lg border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900">
                 <table className="w-full text-sm">
                     <thead className="bg-zinc-100 text-left text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-800">
                         <tr>
-                            <th className="px-3 py-2 font-medium">#</th>
-                            <th className="px-3 py-2 font-medium">Player</th>
-                            <th className="px-3 py-2 text-right font-medium">Pts</th>
-                            <th className="px-3 py-2 text-right font-medium">Correct</th>
-                            <th className="px-3 py-2 text-right font-medium" title="Most points still possible">Max</th>
+                            <th className={`${cell} font-medium`}>#</th>
+                            <th className={`${cell} font-medium`}>Player</th>
+                            <th className={`${cell} text-right font-medium`}>Pts</th>
+                            <th className={`${cell} hidden text-right font-medium sm:table-cell`}>Correct</th>
+                            <th className={`${cell} text-right font-medium`} title="Most points still possible">Max</th>
+                            <th className={`${cell} text-right font-medium`} title="Chance of finishing alone in first">Win</th>
+                            <th className={`${cell} text-right font-medium`} title="Chance of finishing first, alone or tied">Share</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                        {rows.map((row) => (
-                            <tr key={row.player.id} className={row.player.isMe ? "bg-blue-50 dark:bg-blue-950" : ""}>
-                                <td className="px-3 py-2 tabular-nums text-zinc-500">{row.rank}</td>
-                                <td className="px-3 py-2 font-medium">
-                                    {row.player.name}
-                                    {row.player.isMe && <span className="text-blue-700 dark:text-blue-400"> (you)</span>}
-                                </td>
-                                <td className="px-3 py-2 text-right font-semibold tabular-nums">{row.points}</td>
-                                <td className="px-3 py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-400">
-                                    {row.correct}/{row.decided}
-                                </td>
-                                <td className="px-3 py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-400">{row.maxPossible}</td>
-                            </tr>
-                        ))}
+                        {rows.map((row) => {
+                            const o = odds.get(row.player.id) ?? { outright: 0, share: 0 };
+                            return (
+                                <tr key={row.player.id} className={row.player.isMe ? "bg-blue-50 dark:bg-blue-950" : ""}>
+                                    <td className={`${cell} tabular-nums text-zinc-500`}>{row.rank}</td>
+                                    <td className={`${cell} font-medium`}>
+                                        {row.player.name}
+                                        {row.player.isMe && <span className="text-blue-700 dark:text-blue-400"> (you)</span>}
+                                    </td>
+                                    <td className={`${cell} text-right font-semibold tabular-nums`}>{row.points}</td>
+                                    <td className={`${cell} hidden text-right tabular-nums text-zinc-600 sm:table-cell dark:text-zinc-400`}>
+                                        {row.correct}/{row.decided}
+                                    </td>
+                                    <td className={`${cell} text-right tabular-nums text-zinc-600 dark:text-zinc-400`}>{row.maxPossible}</td>
+                                    <td className={`${cell} text-right tabular-nums`}>{formatPct(o.outright, row, leaderPoints)}</td>
+                                    <td className={`${cell} text-right tabular-nums`}>{formatPct(o.share, row, leaderPoints)}</td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
-            <p className="mt-2 text-xs text-zinc-500">Max = points so far plus every remaining pick that can still win.</p>
+            <div className="mt-2 space-y-1 text-xs text-zinc-500">
+                <p>Max = points so far plus every remaining pick that can still win.</p>
+                <p>
+                    Win = chance of finishing alone in first. Share = chance of finishing first, alone or tied. Estimated from{" "}
+                    {SIMULATIONS.toLocaleString("en-US")} simulated seasons, with every remaining game a 50/50 coin flip.
+                </p>
+            </div>
         </section>
     );
 }

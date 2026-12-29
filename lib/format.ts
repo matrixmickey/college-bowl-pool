@@ -38,3 +38,19 @@ export function groupByDay(games: Game[]) {
     }
     return days;
 }
+
+// YYYY-MM-DD in Eastern time, so days compare as strings.
+const dayKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** A game day moves to "earlier games" at 3 AM ET the next morning (late games often run past midnight). */
+export const DAY_ROLLOVER_HOUR = 3;
+
+/**
+ * Splits days (from groupByDay) into today-and-later and earlier days, by Eastern calendar day,
+ * where "today" doesn't change until DAY_ROLLOVER_HOUR. Both halves stay in kickoff order.
+ */
+export function splitPastDays(days: { day: string; games: Game[] }[], now = Date.now()) {
+    const today = dayKeyFmt.format(now - DAY_ROLLOVER_HOUR * 60 * 60 * 1000);
+    const isPast = (d: { games: Game[] }) => dayKeyFmt.format(d.games[0].time) < today;
+    return { upcoming: days.filter((d) => !isPast(d)), past: days.filter(isPast) };
+}

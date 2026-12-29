@@ -28,6 +28,8 @@ export type Season = {
     picksRevealed?: boolean;
     /** Message from the pool organizer shown at the top of the home page. Blank = hidden. Blank lines start new paragraphs. */
     announcement?: string;
+    /** Show the Money box (buy-in and payment details) on the home page. */
+    showMoney?: boolean;
     /**
      * Games whose picks may be shown to everyone before picksRevealed. A game is only shown
      * once no one can still change their pick for it (see getEarlyRevealedGames).

@@ -53,25 +53,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           </section>
         )}
 
-        <div className={`grid gap-4 ${season.showMoney ? "sm:grid-cols-2" : ""}`}>
-          {season.showMoney && (
-            <div className="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
-              <div className="mb-1 font-semibold">Money:</div>
-              <div>Buy in is $10.</div>
-              <div>Payment is due by 5:30 PM EST on Tuesday Dec 15th.</div>
-              <div>Venmo: @matrixmickey</div>
-              <div>Zelle: matrixmickey@gmail.com</div>
-            </div>
-          )}
+        {season.showMoney && (
           <div className="rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
-            <div className="mb-1 font-semibold">Points:</div>
-            <div>1 point per regular bowl game</div>
-            <div>1 point per game in the first playoff round</div>
-            <div>2 points per game in the quarterfinals</div>
-            <div>3 points per game in the semifinals</div>
-            <div>4 points for the championship game</div>
+            <div className="mb-1 font-semibold">Money:</div>
+            <div>Buy in is $10.</div>
+            <div>Payment is due by 5:30 PM EST on Tuesday Dec 15th.</div>
+            <div>Venmo: @matrixmickey</div>
+            <div>Zelle: matrixmickey@gmail.com</div>
           </div>
-        </div>
+        )}
         <div>Winner takes all. In case of a tie, the winnings will be split evenly.</div>
 
         {revealPicks && session && players && <StandingsSection season={season} players={players} />}

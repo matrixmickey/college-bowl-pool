@@ -98,6 +98,14 @@ export default function PicksForm({ season, initialPicks, lockedGameIds, deadlin
                     Pick a winner for every game. Playoff picks carry forward: your later-round options are the teams you
                     picked to advance.
                 </p>
+                <div className="mt-4 rounded-lg border border-zinc-300 bg-white p-4 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+                    <div className="mb-1 font-semibold">Points:</div>
+                    <div>1 point per regular bowl game</div>
+                    <div>1 point per game in the first playoff round</div>
+                    <div>2 points per game in the quarterfinals</div>
+                    <div>3 points per game in the semifinals</div>
+                    <div>4 points for the championship game</div>
+                </div>
             </header>
 
             {days.map(({ day, games }) => (
